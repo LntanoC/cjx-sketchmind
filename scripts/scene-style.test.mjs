@@ -36,6 +36,17 @@ test('explicit flowchart colors survive default styling', () => {
   assert.equal(styleScene(source).elements.find(e => e.id === 'agent').backgroundColor, '#123456');
 });
 
+test('flowchart labels receive semantic colors and explicit design rules override imported colors', () => {
+  const source = fixture();
+  source.elements[1].text = 'Java: Maven 编译与测试';
+  source.elements[3].text = '安全: 扫描依赖';
+  const styled = styleScene(source);
+  assert.equal(styled.elements.find(e => e.id === 'agent').backgroundColor, '#EDF4FE');
+  assert.equal(styled.elements.find(e => e.id === 'skill').backgroundColor, '#FFF3DF');
+  source.elements[0].backgroundColor = '#123456';
+  assert.equal(styleScene(source, { roles: [{ match: 'Maven', role: 'data' }] }).elements.find(e => e.id === 'agent').backgroundColor, '#E9F5F2');
+});
+
 test('phase and payload decoration remains native, finite and unique', () => {
   const styled = styleScene(fixture(), {
     title: '流程', phases: [{ title: '执行', from: '返回执行结果', to: '返回执行结果' }],

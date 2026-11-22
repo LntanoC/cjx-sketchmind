@@ -13,10 +13,11 @@ export const palette = {
 const ink = '#2C2C2A';
 const flatten = text => String(text || '').replace(/\s+/g, '');
 const roleFor = text => /skill|技能|规范|指令/i.test(text) ? 'skill'
-  : /agent|推理|规划|协调|检查/i.test(text) ? 'agent'
-    : /文件|数据|画布|\.mmd|\.png|\.json|结果路径|知识索引/i.test(text) ? 'data'
-      : /成功|完成|交付|输出结果/i.test(text) ? 'result'
-        : /cli|工具|浏览器|脚本|服务/i.test(text) ? 'tool' : 'neutral';
+  : /安全|扫描|漏洞|审查|审核|修正|错误|失败|异常/i.test(text) ? 'skill'
+    : /成功|完成|交付|报告|结果/i.test(text) ? 'result'
+      : /agent|推理|规划|协调|runner|工作流|判断|校验|验证|有效/i.test(text) ? 'agent'
+        : /文件|数据|画布|\.mmd|\.png|\.json|\.ya?ml|知识索引|接收请求/i.test(text) ? 'data'
+          : /cli|工具|浏览器|脚本|服务|编译|构建|测试|lint|处理请求/i.test(text) ? 'tool' : 'neutral';
 const chooseRole = (text, rules = []) => rules.find(rule => flatten(text).includes(flatten(rule.match)))?.role || roleFor(text);
 // Arrows may have negative local points: x + width is not their actual right edge.
 // Using point extents avoids large empty margins on returns and retry connectors.
@@ -115,7 +116,8 @@ export function styleScene(original, design = {}, { sequence = false } = {}) {
       const role = chooseRole(textOf(e), design.roles);
       const c = palette[role];
       // Preserve explicit Mermaid class colors on generic flowcharts.
-      if (sequence || !e.backgroundColor || ['transparent', '#ffffff', '#fff'].includes(e.backgroundColor.toLowerCase())) {
+      const configured = (design.roles || []).some(rule => flatten(textOf(e)).includes(flatten(rule.match)));
+      if (configured || sequence || !e.backgroundColor || ['transparent', '#ffffff', '#fff'].includes(e.backgroundColor.toLowerCase())) {
         e.backgroundColor = c.fill; e.strokeColor = c.stroke; e.fillStyle = 'solid';
       }
       if (e.type === 'rectangle') e.roundness = { type: 3 };

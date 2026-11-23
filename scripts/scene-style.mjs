@@ -31,6 +31,15 @@ const bounds = elements => {
 
 function validateDesign(design) {
   if (!design || typeof design !== 'object' || Array.isArray(design)) throw new Error('Design must be a JSON object.');
+  if (design.legend != null && typeof design.legend !== 'boolean') {
+    const { items, lines } = design.legend;
+    if (!Array.isArray(items) || items.length > 30 || !items.every(item => Object.hasOwn(palette, item?.role) && typeof item.label === 'string' && item.label.trim())) {
+      throw new Error('Legend items need a role and a label.');
+    }
+    if (lines !== undefined && (!Array.isArray(lines) || lines.length > 3 || !lines.every(line => ['solid', 'dashed', 'dotted'].includes(line?.style) && typeof line.label === 'string' && line.label.trim()))) {
+      throw new Error('Legend lines need a stroke style and a label.');
+    }
+  }
   if (design.connectCards !== undefined && typeof design.connectCards !== 'boolean') throw new Error('connectCards must be a boolean.');
   if (design.decisionLayout && !['compact', 'external'].includes(design.decisionLayout)) throw new Error('decisionLayout must be compact or external.');
   for (const key of ['roles', 'phases', 'cards', 'emphasis']) {
@@ -232,11 +241,30 @@ export function styleScene(original, design = {}, { sequence = false } = {}) {
   const all = bounds([...live, ...backgrounds, ...additions]);
   if (design.title) addText(design.title, all.left, all.top - 115, all.right - all.left, 34);
   if (design.subtitle) addText(design.subtitle, all.left, all.top - 62, all.right - all.left, 20, '#66645E');
-  if (design.legend !== false && (design.title || phased.length)) {
-    const y = Math.max(all.bottom, cardBottom) + 45;
-    const labels = [['agent', 'Agent：规划与判断'], ['skill', 'Skill：指引与修正'], ['tool', '工具：执行'], ['data', '数据：文件与结果'], ['result', '通过：交付']];
-    labels.forEach(([role, label], i) => { addShape(all.left + i * 310, y, 20, 20, role); addText(label, all.left + i * 310 + 30, y - 2, 270, 17); });
-    addText(`实线：读取 / 调用 / 通过    虚线：返回 / 局部修正    说明卡片按编号对应${design.connectCards ? '（含关联线）' : ''}`, all.left, y + 43, 1500, 17, '#66645E');
+  if (design.legend !== false && (design.legend || design.title || phased.length)) {
+    const drawn = [...live, ...additions];
+    const usedRoles = new Set(Object.keys(palette).filter(role => drawn.some(e =>
+      e.backgroundColor === palette[role].fill || e.strokeColor === palette[role].stroke)));
+    const items = design.legend?.items ?? (design.roles || [])
+      .filter(rule => texts.some(e => flatten(e.text).includes(flatten(rule.match))))
+      .map(rule => ({ role: rule.role, label: rule.match }));
+    const entries = items.filter(item => usedRoles.has(item.role));
+    const width = Math.max(210, all.right - all.left);
+    const columns = Math.max(1, Math.floor(width / 230));
+    const cellWidth = width / columns;
+    let y = Math.max(all.bottom, cardBottom) + 45;
+    for (let row = 0; row < entries.length; row += columns) {
+      let height = 20;
+      entries.slice(row, row + columns).forEach(({ role, label }, column) => {
+        const x = all.left + column * cellWidth;
+        addShape(x, y, 20, 20, role);
+        height = Math.max(height, addText(label, x + 30, y - 2, cellWidth - 38, 17).height);
+      });
+      y += height + 14;
+    }
+    const lineLabels = (design.legend?.lines || []).filter(line =>
+      drawn.some(e => e.type === 'arrow' && (e.strokeStyle || 'solid') === line.style));
+    if (lineLabels.length) addText(lineLabels.map(line => line.label).join('    '), all.left, y, width, 17, '#66645E');
   }
   scene.elements = [...backgrounds, ...scene.elements, ...additions];
   scene.appState = { ...scene.appState, currentItemFontFamily: HANDWRITING_FONT, viewBackgroundColor: '#FFFEFA', exportBackground: true, exportWithDarkMode: false };

@@ -77,3 +77,16 @@ test('invalid semantic references fail explicitly instead of attaching to arbitr
   assert.throws(() => styleScene(fixture(), { cards: [{ anchor: 'missing', title: 'x', body: 'x' }] }), /match one text/);
   assert.throws(() => styleScene(fixture(), { roles: [{ match: 'Agent', role: 'unknown' }] }), /Unknown design role/);
 });
+
+test('a generic title adds only the title, while an explicit legend uses visible roles and line styles', () => {
+  const original = fixture();
+  const onlyTitle = styleScene(original, { title: '订单处理流程' });
+  assert.deepEqual(onlyTitle.elements.slice(original.elements.length).map(e => e.text), ['订单处理流程']);
+  const design = { legend: {
+    items: [{ role: 'agent', label: '协调者' }, { role: 'result', label: '已交付' }],
+    lines: [{ style: 'dashed', label: '返回' }, { style: 'solid', label: '调用' }],
+  } };
+  const labels = styleScene(original, design, { sequence: true }).elements.map(e => e.text);
+  assert(labels.includes('协调者') && labels.includes('返回'));
+  assert(!labels.includes('已交付') && !labels.includes('调用'));
+});

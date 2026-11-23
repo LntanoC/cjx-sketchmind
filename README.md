@@ -2,11 +2,11 @@
 
 彩色手绘技术与产品图解 Skill，可在 Codex 等支持本地技能和命令执行的编码助手中使用。默认通过免费的官方 Excalidraw CLI 生成原生画布和 PNG，SVG 按需导出，不需要 MCP、Plus 或 API Key。
 
-优先按场景中的主体、动作和状态变化组织画面；必要时使用带技术标签的简笔主体或连续快照，也可组合专业图示。详见 [场景构图指南](references/scenario-composition.md)。
+解释“任务 B 什么时候轮到执行”时，可以跟着同一张黄色任务卡，看它到达、排队、被工作线程取走。可直接复用[三格任务卡模板](templates/scenario-task-card.excalidraw)；概念对照、物件类比和跨会话读写的画法见[场景构图指南](references/scenario-composition.md)。
 
 系统架构图默认先展示真实组件、层级、边界及连接，采用彩色手绘白板风格；示例系统和实际项目必须区分。详见 [架构构图指南](references/architecture-composition.md)。
 
-支持业务流程图、系统流程图、功能清单图、低保真原型和静态甘特图。多角色业务流程默认使用连续平行泳道。产品图的选型、模板和检查见 [产品图指南](references/product-diagrams.md)。原型默认可编辑，甘特图的时间比例需在画布中核对。
+支持业务流程、系统流程、功能清单、低保真原型和静态甘特图。多角色业务用连续平行泳道展示交接。可直接编辑[订单列表与详情页](templates/product-wireframe.excalidraw)的页面控件，或调整[按周排期模板](templates/product-gantt.excalidraw)的任务条和里程碑。模板选型见[产品图指南](references/product-diagrams.md)。
 
 ## 系统架构
 
@@ -22,7 +22,7 @@
 
 ## 本机使用
 
-该目录已经安装在 `%USERPROFILE%\.codex\skills\cjx-sketchmind`。正常提问即可，例如：
+默认安装位置为 `%USERPROFILE%\.codex\skills\cjx-sketchmind`。安装后可以这样提问：
 
 > 用 cjx-sketchmind 画我的系统架构图，输出原生 Excalidraw 和预览，按当前代码说明模块边界。
 
@@ -32,7 +32,7 @@
 ./scripts/setup.ps1
 ```
 
-自检包括中文、空格路径、原生图元转换与 SVG/PNG 渲染。默认用系统中文字体，不下载浏览器或额外字体。
+自检覆盖中文与空格路径、原生图元转换、SVG 和 PNG 渲染。使用本机已有浏览器；中文默认采用小赖手写字，CLI 按需加载并缓存字体。离线环境可用 `EXCALIDRAW_FONTS_URL` 指向本地字体目录。
 
 环境已就绪时直接绘图，不在每次绘图前重复安装或完整自检。默认先给一张核心图和简短解释，分幕、动画与独立讲解文档按任务需要追加。
 
@@ -42,7 +42,7 @@
 ./install.ps1
 ```
 
-默认目标为 `%USERPROFILE%\.codex\skills\cjx-sketchmind`，并配置本地 CLI。已有目录按文件更新，不删除目录或创建整包备份；若当前已在目标位置，则只做环境配置。`-SkipSetup` 仅复制技能，不能视为环境已就绪。
+默认复制技能入口、安装与绘图脚本、参考指南、模板及指南引用的任务卡预览，再配置本地 CLI。仓库保管 README 展示素材、维护脚本、测试和[历史性能记录](docs/usage-and-performance.md)。已有安装按运行时文件更新，其他已有文件保留。`-SkipSetup` 只复制文件；`scripts/setup.ps1 -SkipSmoke` 只检查依赖及 CLI 版本。
 
 只有明确要装到其他客户端时才指定其技能根目录，例如：
 
@@ -81,4 +81,4 @@ node ./scripts/excalidraw.mjs build ./templates/architecture.mmd --plain --out "
 
 12 项规则见 [视觉规范](references/visual-style.md)，配置字段和行为边界见 [本地执行说明](references/excalidraw-local.md)。样式处理在本地内存中完成，不额外启动浏览器；生成后的预览仍需查看检查。普通 `render` 始终保留现有图样式。
 
-维护时运行 `node --test scripts/scene-style.test.mjs` 检查源场景不变、图元与绑定保留、显式配色保留及非法设计引用拒绝。
+在仓库根目录运行 `node --test`，检查样式、图例、绑定及导出失败后的文件恢复。

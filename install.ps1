@@ -12,12 +12,18 @@ if ($Source -ne $Target) {
         throw 'The install target cannot be nested inside the source skill.'
     }
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
-    # Installing from a checkout must not copy its repository metadata or dependencies.
-    Get-ChildItem -LiteralPath $Source -Force | Where-Object {
-        $_.Name -notin @('.git', '.gitignore', '.github', 'node_modules', '.cache', '.venv', '__pycache__', 'output', 'outputs', 'artifacts', 'dist', 'target') -and
-        $_.Name -notlike '.env*' -and $_.Extension -notin @('.pem', '.key', '.log')
-    } | ForEach-Object {
-        Copy-Item -LiteralPath $_.FullName -Destination $Target -Recurse -Force
+    $Files = @('SKILL.md', 'install.ps1', 'scripts/setup.ps1', 'scripts/excalidraw.mjs',
+        'scripts/scene-style.mjs', 'scripts/publish-outputs.mjs', 'scripts/architecture-icons.mjs',
+        'scripts/architecture-icon-definitions.mjs', 'docs/images/scenario-task-card.png')
+    $Files += Get-ChildItem -LiteralPath (Join-Path $Source 'references') -File -Filter '*.md' |
+        ForEach-Object { Join-Path 'references' $_.Name }
+    $Files += Get-ChildItem -LiteralPath (Join-Path $Source 'templates') -File |
+        Where-Object { $_.Extension -in @('.md', '.mmd', '.excalidraw') -or $_.Name -like '*.design.json' } |
+        ForEach-Object { Join-Path 'templates' $_.Name }
+    foreach ($Relative in $Files) {
+        $Destination = Join-Path $Target $Relative
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Destination) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $Source $Relative) -Destination $Destination -Force
     }
 }
 if (-not $SkipSetup) { & (Join-Path $Target 'scripts\setup.ps1') }

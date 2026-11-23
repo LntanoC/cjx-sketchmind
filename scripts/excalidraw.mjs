@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, constants } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, mkdtempSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, delimiter } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { HANDWRITING_FONT, styleScene } from './scene-style.mjs';
+import { publishOutputs } from './publish-outputs.mjs';
 
 const skillRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const help = `cjx-sketchmind local Excalidraw (Node >=22, official CLI >=0.3.0)
@@ -143,8 +144,7 @@ function build(mode, input, output, options, cli) {
     }
     // Publish only after every requested preview of the native scene is validated.
     // Conversion/render failures must not replace the user's previous drawing.
-    mkdirSync(dirname(stem), { recursive: true });
-    for (const ext of extensions) copyFileSync(join(stage, `diagram.${ext}`), `${stem}.${ext}`, options.force ? 0 : constants.COPYFILE_EXCL);
+    publishOutputs(stage, stem, extensions, options.force);
     return { ok: true, mode, cliVersion: cli.version, preview: options.preview, input: source, scene: exportsScene ? `${stem}.excalidraw` : source, outputs: targets, style: scene.cjxStyle || null, ...stats, ...dimensions, timingsMs };
   } finally {
     // Only remove our own mkdtemp path, never a user-supplied --out directory.

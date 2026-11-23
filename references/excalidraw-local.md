@@ -32,6 +32,8 @@ JSON 中的 `outputs` 是本次交付清单；`timingsMs` 分别记录版本检�
 
 支持原生图元的类型包括流程、时序、状态、类图、ER 等。饼图等部分类型会被转换成单张图片，脚本会拒绝把纯图片场景当作原生可编辑图交付；改用原生节点表达或明确提供其他格式。
 
+发布前会检查所有目标文件。同名输出的一次发布失败时，脚本恢复已替换的旧文件，并移除本次新增的文件。另一个同名发布正在进行时，等它结束再重试。若进程被强制终止或文件被其他程序占用导致恢复失败，先确认没有发布进程，再检查输出旁的 `.<文件名>.publishing` 目录；其中的 `previous.*` 是保留的旧文件，核对并恢复后再清理该目录。
+
 Mermaid 自动布局决定图的外框比例，不保证刚好 16:9；优先保证可读性。复杂架构可先用子图分区，必要时拆图。动画按 `templates/animation-template.md` 单独生成 HTML，不声称 `.excalidraw` 自带播放效果。
 
 ## 修改已有图
@@ -64,7 +66,7 @@ node "<技能目录>/scripts/excalidraw.mjs" decorate "<原图>.excalidraw" --de
 - `cards` 的 `kind: decision`：判断菱形；`retryTo` 指向需重新执行的消息，`successTo` 指向交付消息。每个锚点必须只匹配一个文本元素。
 - 默认卡片不画关联线，通过编号和纵向位置对应主图。`connectCards: true` 仅在用户明确需要时启用关联线。
 - `decisionLayout` 默认 `compact`：在右侧独立小区域展示通过、修正与局部回流，不跨主图连线；`successLabel/retryLabel` 可自定义分支节点文字。显式 `decisionLayout: external` 才使用跨区回流。
-- `emphasis`：`match/role` 突出关键交互；`legend: false` 可关闭默认图例。
+- `emphasis` 用 `match/role` 突出关键交互。带标题或阶段时，自动图例取自明确匹配的 `roles`；也可用 `legend: true` 启用或 `false` 关闭。自定义写法见 Agent–Skill 配置的 `legend.items`（角色与标签）及 `legend.lines`（箭头线型与含义）。仅绘制图上出现的色彩与线型，普通标题可单独使用。
 
 复杂图应让 Mermaid 箭头标签保持短动作，将长说明写入卡片。阶段与卡片锚点找不到或不唯一时立即报错，不把说明贴到任意消息。每组配置最多 30 项；自动留白是起点，实际排版仍需打开预览确认。跨区连线或复杂多分支若拥挤，局部调配置或拆图。
 

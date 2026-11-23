@@ -1,6 +1,19 @@
 {
   "sequence": true,
   "connectCards": false,
+  "legend": {
+    "items": [
+      { "role": "agent", "label": "Agent 规划与判断" },
+      { "role": "skill", "label": "Skill 指引与修正" },
+      { "role": "tool", "label": "工具执行" },
+      { "role": "data", "label": "文件与结果" },
+      { "role": "result", "label": "检查通过与交付" }
+    ],
+    "lines": [
+      { "style": "solid", "label": "实线表示调用或通过" },
+      { "style": "dashed", "label": "虚线表示返回或局部修正" }
+    ]
+  },
   "decisionLayout": "compact",
   "title": "一张图，如何经过 Agent 与 Skill 的协作生成？",
   "subtitle": "沿时间向下读 · Agent 规划与判断 · Skill 提供静态指引和脚本 · 工具执行并返回结果",

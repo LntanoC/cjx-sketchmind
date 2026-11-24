@@ -2,6 +2,8 @@
 
 彩色手绘技术与产品图解 Skill，可在 Codex 等支持本地技能和命令执行的编码助手中使用。默认通过免费的官方 Excalidraw CLI 生成原生画布和 PNG，SVG 按需导出，不需要 MCP、Plus 或 API Key。
 
+问“查书名时，谁管缓存、谁查书目库？”时，用[角色交互图](templates/role-map.excalidraw)看各方职责和传递的信息。问“我输入 `B17` 后，怎么拿到《小王子》？”时，用[单次调用图](templates/role-interaction.excalidraw)从上往下读，顶部仍是同一组角色。如果接着问“回填时写了什么”，只放大那一条消息，沿用 `B17 →《小王子》` 这个例子。[角色图预览](docs/images/role-map.png) · [调用图预览](docs/images/role-interaction.png)
+
 解释“任务 B 什么时候轮到执行”时，可以跟着同一张黄色任务卡，看它到达、排队、被工作线程取走。可直接复用[三格任务卡模板](templates/scenario-task-card.excalidraw)；概念对照、物件类比和跨会话读写的画法见[场景构图指南](references/scenario-composition.md)。
 
 系统架构图默认先展示真实组件、层级、边界及连接，采用彩色手绘白板风格；示例系统和实际项目必须区分。详见 [架构构图指南](references/architecture-composition.md)。
@@ -42,7 +44,7 @@
 ./install.ps1
 ```
 
-默认复制技能入口、安装与绘图脚本、参考指南、模板及指南引用的任务卡预览，再配置本地 CLI。仓库保管 README 展示素材、维护脚本、测试和[历史性能记录](docs/usage-and-performance.md)。已有安装按运行时文件更新，其他已有文件保留。`-SkipSetup` 只复制文件；`scripts/setup.ps1 -SkipSmoke` 只检查依赖及 CLI 版本。
+默认复制技能入口、安装与绘图脚本、参考指南、模板及指南引用的 PNG 示例，再配置本地 CLI。仓库保管 README 展示素材、维护脚本、测试和[历史性能记录](docs/usage-and-performance.md)。已有安装按运行时文件更新，其他已有文件保留。`-SkipSetup` 只复制文件；`scripts/setup.ps1 -SkipSmoke` 只检查依赖及 CLI 版本。
 
 只有明确要装到其他客户端时才指定其技能根目录，例如：
 

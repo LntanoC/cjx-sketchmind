@@ -123,8 +123,10 @@ function build(mode, input, output, options, cli) {
       const stylingStarted = performance.now();
       const { scene } = sceneStats(sceneFile);
       const design = options.design ? JSON.parse(readFileSync(resolve(options.design), 'utf8')) : {};
-      const sequence = mode === 'build' ? /\bsequenceDiagram\b/.test(readFileSync(source, 'utf8')) : Boolean(design.sequence);
-      const styled = styleScene(scene, design, { sequence });
+      const definition = mode === 'build' ? readFileSync(source, 'utf8') : '';
+      const sequence = mode === 'build' ? /\bsequenceDiagram\b/.test(definition) : Boolean(design.sequence);
+      const flowchart = /^[ \t]*(?:flowchart|graph)\b(?:[ \t]+(?:TD|TB|BT|RL|LR)\b|[ \t]*[;\r\n])/im.test(definition);
+      const styled = styleScene(scene, design, { sequence, flowchart });
       writeFileSync(sceneFile, JSON.stringify(styled, null, 2) + '\n', 'utf8');
       timingsMs.style = Math.round(performance.now() - stylingStarted);
     }

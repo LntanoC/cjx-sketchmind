@@ -13,7 +13,7 @@ if ($Source -ne $Target) {
     }
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
     $Files = @('SKILL.md', 'install.ps1', 'scripts/setup.ps1', 'scripts/excalidraw.mjs',
-        'scripts/scene-style.mjs', 'scripts/publish-outputs.mjs', 'scripts/architecture-icons.mjs',
+        'scripts/scene-style.mjs', 'scripts/flowchart-decisions.mjs', 'scripts/publish-outputs.mjs', 'scripts/architecture-icons.mjs',
         'scripts/architecture-icon-definitions.mjs', 'docs/images/scenario-task-card.png',
         'docs/images/role-map.png', 'docs/images/role-interaction.png')
     $Files += Get-ChildItem -LiteralPath (Join-Path $Source 'references') -File -Filter '*.md' |

@@ -36,6 +36,48 @@ test('explicit flowchart colors survive default styling', () => {
   assert.equal(styleScene(source).elements.find(e => e.id === 'agent').backgroundColor, '#123456');
 });
 
+test('generated decisions fit complete words and reconnect both ends of a routed arrow', () => {
+  const source = fixture();
+  const [first, label, second, other, arrow] = source.elements;
+  const question = '② DSH 找到本人的实际个人主页？';
+  for (const [x, shape, text] of [[0, first, label], [700, second, other]]) {
+    Object.assign(shape, { type: 'diamond', x, y: 0, width: 500, height: 300 });
+    Object.assign(text, { text: '② DSH 找到本人的实际个\n人主页？', originalText: question, width: 265, fontSize: 22, lineHeight: 1.25 });
+  }
+  Object.assign(arrow, { x: 502, y: 150, points: [[0, 0], [45, 0], [45, 20], [220, 20]],
+    startBinding: { elementId: first.id }, endBinding: { elementId: second.id },
+    fixedSegments: [{ index: 2, start: [45, 0], end: [45, 20] }] });
+  const styled = styleScene(source, {}, { flowchart: true });
+  const [a, t, b, , edge] = styled.elements;
+  assert(a.width < first.width * 1.15 && a.height < first.height * 1.15);
+  assert.equal(t.fontSize, label.fontSize * 1.15);
+  assert.equal(t.text.replaceAll('\n', ''), question);
+  assert(t.text.includes('个人主页') && !t.text.includes('\n的'));
+  assert(t.width + 10 <= a.width / 2 && t.height + 10 <= a.height / 2);
+  assert.equal(t.x + t.width / 2, a.x + a.width / 2);
+  for (const [shape, point, binding] of [[a, edge.points[0], edge.startBinding], [b, edge.points.at(-1), edge.endBinding]]) {
+    const [fx, fy] = binding.fixedPoint;
+    assert(Math.abs(Math.abs(fx - 0.5) + Math.abs(fy - 0.5) - 0.5) < 1e-6);
+    assert(Math.abs(Math.hypot(edge.x + point[0] - shape.x - fx * shape.width,
+      edge.y + point[1] - shape.y - fy * shape.height) - 5) < 1e-6);
+  }
+  assert.deepEqual(edge.fixedSegments[0].start, edge.points[1]);
+  assert.deepEqual(edge.fixedSegments[0].end, edge.points[2]);
+  assert.equal(styleScene(source).elements[0].width, first.width * 1.15);
+});
+
+test('compact decisions retain explicit newlines, technical identifiers and already tight geometry', () => {
+  const source = fixture();
+  const [shape, text] = source.elements;
+  Object.assign(shape, { type: 'diamond', width: 450, height: 280 });
+  Object.assign(text, { text: 'profile_url\n有效？', originalText: 'profile_url\n有效？', width: 150 });
+  const styled = styleScene(source, {}, { flowchart: true });
+  assert.equal(styled.elements[1].text, text.originalText);
+  assert(styled.elements[0].width < shape.width * 1.15);
+  shape.width = 160; shape.height = 80;
+  assert.equal(styleScene(source, {}, { flowchart: true }).elements[0].width, shape.width * 1.15);
+});
+
 test('flowchart labels receive semantic colors and explicit design rules override imported colors', () => {
   const source = fixture();
   source.elements[1].text = 'Java: Maven 编译与测试';

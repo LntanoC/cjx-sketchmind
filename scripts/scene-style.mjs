@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { compactFlowchartDecisions } from './flowchart-decisions.mjs';
 
 export const HANDWRITING_FONT = 5; // Excalifont, with Xiaolai for CJK.
 
@@ -67,7 +68,7 @@ function wrap(text, width, fontSize) {
   }).join('\n');
 }
 
-export function styleScene(original, design = {}, { sequence = false } = {}) {
+export function styleScene(original, design = {}, { sequence = false, flowchart = false } = {}) {
   validateDesign(design);
   const scene = structuredClone(original);
   const live = scene.elements.filter(e => !e.isDeleted);
@@ -111,6 +112,7 @@ export function styleScene(original, design = {}, { sequence = false } = {}) {
       e.fontFamily = HANDWRITING_FONT;
     }
   }
+  if (flowchart) compactFlowchartDecisions(scene);
   const textOf = e => e.boundElements?.filter(b => b.type === 'text').map(b => byId.get(b.id)?.text || '').join(' ') || '';
   const texts = live.filter(e => e.type === 'text');
   const findText = query => {

@@ -84,3 +84,7 @@ node ./scripts/excalidraw.mjs build ./templates/architecture.mmd --plain --out "
 12 项规则见 [视觉规范](references/visual-style.md)，配置字段和行为边界见 [本地执行说明](references/excalidraw-local.md)。样式处理在本地内存中完成，不额外启动浏览器；生成后的预览仍需查看检查。普通 `render` 始终保留现有图样式。
 
 在仓库根目录运行 `node --test`，检查样式、图例、绑定及导出失败后的文件恢复。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。

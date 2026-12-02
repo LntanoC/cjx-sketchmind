@@ -39,6 +39,10 @@ function cliEntry() {
 }
 
 function runCli(entry, args, timeout, timings, label = args[0]) {
+  if (process.platform === 'darwin' && process.env.CODEX_SANDBOX === 'seatbelt' && ['mermaid', 'render'].includes(args[0])) {
+    // Even headless browsers can require macOS services denied by the inherited sandbox.
+    throw new Error('CODEX_MACOS_RENDER_SANDBOX: Browser launch skipped. Run this Excalidraw command through Codex single-command approval outside the sandbox. Use doctor without --smoke for a browser-free check.');
+  }
   // Invoke Node directly: no .cmd quoting problems or shell interpretation of filenames.
   const started = performance.now();
   const child = spawnSync(process.execPath, [entry, ...args], {

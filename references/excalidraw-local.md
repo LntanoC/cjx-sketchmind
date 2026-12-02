@@ -26,7 +26,7 @@ node "<技能绝对路径>/scripts/excalidraw.mjs" build "<输出目录>/01-over
 ```
 
 3. 默认快速模式生成原生图元、设置暖白背景，并从同一场景生成 PNG，省去独立 SVG 渲染。需要两种预览时加 `--preview both`；只需要矢量预览时加 `--preview svg`。脚本检查图元 ID、几何数据、箭头绑定及所选输出格式；这是结构检查加实际渲染验证，不是完整 JSON Schema 验证。
-4. 打开本次预览检查中文、文字溢出、节点、连线和留白。SVG 模式检查 SVG，不额外生成 PNG。发现问题后局部修正 `.mmd`，用 `--force` 重新生成。默认交付 `.mmd`、`.excalidraw`、`.png`，配简短解释。
+4. 打开本次预览检查中文、文字溢出、节点、连线和留白。SVG 模式检查 SVG，不额外生成 PNG。发现问题后局部修正 `.mmd`，用 `--force` 重新生成。默认保存 `.mmd`、`.excalidraw` 和 `.png`。回复中内联展示 PNG，按用户要求附上可编辑画布的链接。
 
 JSON 中的 `outputs` 是本次交付清单；`timingsMs` 分别记录版本检查、Mermaid 转换、所选预览渲染和总耗时，不包含模型分析及人工/视觉审阅。SVG 单格式输出不返回 PNG 尺寸。切换预览格式不会删除此前导出的其他格式，不能把旧文件当作本轮结果。
 
@@ -76,9 +76,10 @@ node "<技能目录>/scripts/excalidraw.mjs" decorate "<原图>.excalidraw" --de
 
 - 脚本直接以 Node 启动 CLI，不经 shell，支持中文与空格路径；可用 `EXCALIDRAW_CLI_PATH` 指定官方 CLI 的 `dist/main.js`。
 - 浏览器由 CLI 自动发现；找不到时传 `--browser-path "<浏览器可执行文件>"`，或使用 `EXCALIDRAW_BROWSER_PATH`。不修改用户浏览器配置。
+- macOS 的 Codex 命令沙箱（`CODEX_SANDBOX=seatbelt`）会阻止部分浏览器启动所需的系统服务。脚本会在启动浏览器前报 `CODEX_MACOS_RENDER_SANDBOX`。对当前 `build`、`render`、`decorate` 或 `doctor --smoke` 使用单次命令审批（`exec_command` 的 `sandbox_permissions: "require_escalated"`）。普通 `doctor` 仍可在沙箱内检查 Node 和 CLI。
 - 官方 CLI 按需加载并缓存小赖手写字。离线可用 `--fonts-url "<本地字体目录>"` 或 `EXCALIDRAW_FONTS_URL` 指向与官方字体文件结构一致的目录，也可指定镜像。默认导出遇到字体回退会报错，修正字体来源后再导出。`--fonts-url none` 仅在用户明确接受系统字体时使用。
 - 文件默认不覆盖。修订自己的输出时用 `--force`。转换与渲染先在系统临时目录完成，验证成功后才复制到交付目录，结束自动清理临时文件。
 - 失败时按报错修正语法或环境，再重试一次；仍失败就如实报告具体错误和已产出的格式。不要默默只生成 SVG，也不要把不存在的 `.excalidraw` 列为交付物。
-- 输出放在用户指定目录或当前对话的图示目录；未要求修改项目时，不往项目源码目录写文件。
+- 用户指定了目录时用该目录。默认用 Node.js 的 `os.tmpdir()` 找到系统临时目录，在其下的 `xin-sketchmind` 创建独立的本次输出子目录。把 Mermaid、设计配置和编辑后的画布放在这里，并用该子目录下的路径作为 `--out`。回复使用已验证预览的绝对路径。系统可能清理临时目录，需长期保留时使用用户指定目录。
 
 官方依据：[CLI](https://plus.excalidraw.com/docs/cli)、[Mermaid 转换](https://plus.excalidraw.com/docs/cli/mermaid)、[渲染与中文字体](https://plus.excalidraw.com/docs/cli/rendering)。
